@@ -1,0 +1,45 @@
+# 开发环境配置
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/video_surveillance_dev?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=GMT%2B8
+    username: vs_user
+    password: VsUser2024!
+  
+  data:
+    redis:
+      host: localhost
+      port: 6379
+  
+  elasticsearch:
+    uris: http://localhost:9200
+
+# 日志配置
+logging:
+  level:
+    com.videosurveillance: debug
+    org.springframework.security: debug
+    org.mybatis: debug
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+# AI服务配置
+ai:
+  server:
+    url: http://localhost:5000
+
+# 存储配置
+storage:
+  type: local
+  local:
+    upload-path: /tmp/uploads/
+
+# 安全配置
+security:
+  cors:
+    allowed-origins:
+      - http://localhost:3000
+      - http://localhost:8080
+      - http://localhost:80

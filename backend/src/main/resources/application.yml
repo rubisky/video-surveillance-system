@@ -1,0 +1,246 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+  tomcat:
+    uri-encoding: UTF-8
+    max-threads: 800
+    min-spare-threads: 100
+
+spring:
+  application:
+    name: video-surveillance-system
+  
+  profiles:
+    active: dev
+  
+  servlet:
+    multipart:
+      max-file-size: 10GB
+      max-request-size: 100GB
+      file-size-threshold: 10MB
+  
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/video_surveillance?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=GMT%2B8
+    username: vs_user
+    password: VsUser2024!
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      connection-test-query: SELECT 1
+  
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password: 
+      timeout: 5000ms
+      lettuce:
+        pool:
+          max-active: 20
+          max-idle: 10
+          min-idle: 0
+          max-wait: 1000ms
+  
+  elasticsearch:
+    uris: http://localhost:9200
+    connection-timeout: 5s
+    socket-timeout: 3s
+
+# MyBatis Plus Configuration
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    cache-enabled: false
+    call-setters-on-nulls: true
+    jdbc-type-for-null: 'null'
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      id-type: ASSIGN_ID
+      logic-delete-field: del_flag
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+      insert-strategy: not_null
+      update-strategy: not_null
+      select-strategy: not_null
+  mapper-locations: classpath:mapper/*.xml
+
+# Logging Configuration
+logging:
+  level:
+    com.videosurveillance: debug
+    org.springframework.security: debug
+    org.mybatis: debug
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/video-surveillance.log
+    max-size: 100MB
+    max-history: 30
+    total-size-cap: 10GB
+
+# JWT Configuration
+jwt:
+  secret: VideoSurveillanceJwtSecretKey2024!
+  expiration: 7200  # 2 hours
+  refresh-expiration: 604800  # 7 days
+  header: Authorization
+  prefix: Bearer
+
+# AI Service Configuration
+ai:
+  server:
+    url: http://localhost:5000
+    timeout: 30000
+    max-retry: 3
+  
+  models:
+    face-detection: models/face_detection.onnx
+    face-recognition: models/face_recognition.onnx
+    body-detection: models/body_detection.onnx
+    gait-recognition: models/gait_recognition.onnx
+    vehicle-detection: models/vehicle_detection.onnx
+    behavior-analysis: models/behavior_analysis.onnx
+
+# Storage Configuration
+storage:
+  type: minio
+  minio:
+    endpoint: http://localhost:9000
+    access-key: minioadmin
+    secret-key: minioadmin
+    bucket-name: video-surveillance
+    secure: false
+  
+  local:
+    upload-path: /tmp/uploads/
+    max-file-size: 10GB
+
+# Video Streaming Configuration
+streaming:
+  media-server:
+    url: http://localhost:8080
+    secret: zlmediakit
+  
+  protocols:
+    - rtsp
+    - rtmp
+    - http-flv
+    - websocket
+
+# Message Queue Configuration
+rocketmq:
+  name-server: localhost:9876
+  producer:
+    group: video-surveillance-producer
+    send-message-timeout: 3000
+    retry-times-when-send-failed: 2
+    max-message-size: 4194304
+  
+  consumer:
+    group: video-surveillance-consumer
+    consume-thread-min: 5
+    consume-thread-max: 20
+    consume-timeout: 15
+
+# WebSocket Configuration
+websocket:
+  endpoint: /ws
+  allowed-origins: "*"
+  buffer-size: 8192
+  max-text-message-size: 8192
+  max-binary-message-size: 8192
+
+# Async Configuration
+async:
+  executor:
+    core-pool-size: 10
+    max-pool-size: 50
+    queue-capacity: 1000
+    thread-name-prefix: VideoSurveillance-Async-
+    await-termination-seconds: 60
+
+# Cache Configuration
+cache:
+  redis:
+    time-to-live: 3600  # 1 hour
+    cache-null-values: false
+    use-key-prefix: true
+    key-prefix: vs:cache
+
+# Security Configuration
+security:
+  cors:
+    allowed-origins:
+      - http://localhost:3000
+      - http://localhost:80
+      - http://localhost:8080
+    allowed-methods: GET,POST,PUT,DELETE,OPTIONS
+    allowed-headers: "*"
+    allow-credentials: true
+    max-age: 3600
+  
+  ignore-urls:
+    - "/api/auth/login"
+    - "/api/auth/register"
+    - "/api/auth/refresh"
+    - "/swagger-ui/**"
+    - "/v3/api-docs/**"
+    - "/actuator/**"
+
+# Monitoring Configuration
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+      base-path: /actuator
+  
+  endpoint:
+    health:
+      show-details: always
+    metrics:
+      enabled: true
+  
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+    web:
+      server:
+        auto-time-requests: true
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+
+# Knife4j Configuration
+knife4j:
+  enable: true
+  openapi:
+    title: 视频侦查系统大模型 API
+    description: 基于AI大模型的智能安防监控平台
+    version: 1.0.0
+    terms-of-service: https://example.com/terms
+    contact:
+      name: Video Surveillance Team
+      email: support@example.com
+      url: https://example.com
+    license:
+      name: Apache 2.0
+      url: https://www.apache.org/licenses/LICENSE-2.0
+  
+  setting:
+    language: zh-CN
+    enable-swagger-models: true
+    enable-document-manage: true
+    enable-host: true
+    enable-host-text: 服务器地址
+    enable-request-cache: true
+    enable-filter-multipart-apis: true
+    enable-filter-multipart-api-method-type: POST
